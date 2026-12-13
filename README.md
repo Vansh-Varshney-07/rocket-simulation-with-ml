@@ -15,11 +15,14 @@ Open [Policy explorer](compare.html) in a browser with viewer.js and flights.js 
 
 The Transformer landed on 3 of 8 standard starts and the MLP landed on 1. The LSTM and GRU recorded no successful landings. All four missed every shifted start. These are preliminary results from one seed. Short flights and low fuel consumption can reflect early crashes.
 
-| Landing and return | Comparison |
+The curves and heatmap use validation episodes. The remaining outcome charts use held-out episodes. The Transformer reached 5 of 8 validation landings at 24,576 steps, then dropped to 3 at 36,864. The last checkpoint alone hides that variation.
+
+| Learning and performance | Episode comparisons |
 | --- | --- |
+| ![Learning curves](graphs/learning.svg) | ![Validation success heatmap](graphs/heatmap.svg) |
 | ![Landing success](graphs/success.svg) | ![Standard return](graphs/return.svg) |
 | ![Shifted return](graphs/shift.svg) | ![Horizontal error](graphs/offset.svg) |
-| ![Vertical speed](graphs/speed.svg) | ![Fuel consumed](graphs/fuel.svg) |
+| ![Vertical speed](graphs/speed.svg) | ![Fuel use versus return scatterplot](graphs/fuel.svg) |
 | ![Episode length](graphs/duration.svg) | ![Decision latency](graphs/latency.svg) |
 | ![Parameter count](graphs/size.svg) | ![Training time](graphs/training.svg) |
 
@@ -51,4 +54,5 @@ The default PPO settings are rollout 1,024, four epochs, minibatch size 64, disc
 Each run writes config.json, episodes.csv, summary.csv and index.html. PyTorch saves model and optimizer weights. TensorFlow saves .weights.h5 files. Use models.build or models.build_tf with the recorded dimensions to load weights. Historical smoke-test outputs predate the framework split.
 
 Run replay.py with no arguments to rebuild flights.js from the four results/flight-<model> folders. It exports the latest available checkpoint per model and seed. verify_replay.py checks against eight logged scenarios per test split and needs complete runs with at least eight evaluations. combine.py rebuilds the linked comparison report for those four folders. Custom experiments keep their own reports.
+
 

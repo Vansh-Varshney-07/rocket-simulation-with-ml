@@ -9,41 +9,166 @@ with Path("results/flight-comparison/episodes.csv").open() as source:
     rows = list(csv.DictReader(source))
 names = list(dict.fromkeys(r["model"] for r in rows))
 colors = ["#2363ce", "#a14cba", "#008978", "#cd5627"]
-charts = [
-    ("success", "Standard landing success", "success", "%", "test"),
-    ("return", "Standard episode return", "reward", "points", "test"),
-    ("shift", "Shifted episode return", "reward", "points", "shift"),
-    ("offset", "Final horizontal error", "error", "sim units", "test"),
-    ("speed", "Final vertical speed", "speed", "sim units / s", "test"),
-    ("fuel", "Fuel consumed", "fuel", "%", "test"),
-    ("duration", "Episode length", "length", "steps", "test"),
-    ("latency", "Decision latency", "ms", "ms", "test"),
-    ("size", "Trainable parameters", "params", "parameters", "test"),
-    ("training", "Training time", "seconds", "seconds", "test"),
-]
+
+from statistics import median, quantiles
+from math import ceil
+
+ink = "#162c47"
+muted = "#506580"
+grid = "#cbd8e7"
+steps = sorted({int(r["steps"]) for r in rows})
+svg = []
 
 
-def label(x, y, text, size=17, fill="#172844", anchor="start"):
-    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}">{text}</text>'
+def data(name, key, split="test", step=None):
+    return [float(r[key]) for r in rows if r["model"] == name and r["split"] == split
+            and (step is None or int(r["steps"]) == step)]
 
 
-for number, (slug, title, key, unit, split) in enumerate(charts, 1):
-    values = [mean(float(r[key]) for r in rows if r["model"]==name and r["split"]==split)
-              * (100 if unit=="%" else 1) for name in names]
-    low = min(0, *values)
-    high = 100 if unit=="%" else max(0, *values)
-    scale = 345 / (high-low or 1)
-    zero = 165 - low*scale
-    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 310" width="660" height="310" font-family="Arial,sans-serif">',
-           f'<title>{title}</title><rect width="660" height="310" rx="14" fill="#f2f6fb"/>',
-           label(24,37,title,24), label(631,36,f"{number:02d}",18,"#526582","end"),
-           label(24,65,unit+"   /   "+("8 "+split+" episodes" if key not in ("params","seconds") else "one run per model"),15,"#526582"),
-           f'<path d="M{zero} 84v197" stroke="#657993" stroke-width="2"/>']
-    for i,(name,value,color) in enumerate(zip(names,values,colors)):
-        y = 94 + i*49
-        width = abs(value)*scale
-        x = zero-width if value<0 else zero
-        display = f"{value:,.0f}" if key=="params" else f"{value:.2f}"
-        svg += [label(24,y+19,name),f'<rect x="{x}" y="{y}" width="{width}" height="26" rx="4" fill="{color}"/>',
-                label(631,y+19,display,18,color,"end")]
-    (OUT/f"{slug}.svg").write_text("".join(svg)+"</svg>",encoding="utf8")
+def text(x, y, value, size=16, color=ink, anchor="start"):
+    svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" text-anchor="{anchor}">{value}</text>')
+
+
+def line(x, y, x2, y2, color=grid, width=1):
+    svg.append(f'<path d="M{x} {y}L{x2} {y2}" stroke="{color}" stroke-width="{width}"/>')
+
+
+def dot(x, y, color, radius=6, fill=None):
+    svg.append(f'<circle cx="{x}" cy="{y}" r="{radius}" fill="{fill or color}" stroke="{color}" stroke-width="2"/>')
+
+
+def rect(x, y, w, h, color):
+    svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{color}"/>')
+
+
+def start(title, subtitle):
+    svg[:] = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 360" width="660" height="360" font-family="Arial,sans-serif">',
+              f'<title>{title}</title>']
+    rect(0, 0, 660, 360, "#f3f7fc")
+    text(24, 37, title, 25)
+    text(24, 65, subtitle, 16, muted)
+
+
+def save(slug):
+    (OUT/f"{slug}.svg").write_text("".join(svg)+"</svg>", encoding="utf8")
+
+
+def labelled_rows():
+    for i, (name, color) in enumerate(zip(names, colors)):
+        y = 113 + 55*i
+        text(22, y+6, name, 17)
+        yield name, color, y
+
+
+def legend():
+    for i, name in enumerate(names):
+        dot(61+i*140, 335, colors[i], 5)
+        text(75+i*140, 341, name)
+
+
+def axis(lo, hi):
+    def pos(v):
+        return 158 + (v-lo)*455/(hi-lo)
+    for i in range(5):
+        v = lo+(hi-lo)*i/4
+        line(pos(v), 88, pos(v), 301)
+        text(pos(v), 331, f"{v:g}", 15, muted, "middle")
+    return pos
+
+
+start("Landing outcomes", "One tile per standard test start   /   Filled tiles mark landings")
+for name, color, y in labelled_rows():
+    results = data(name, "success")
+    for j, ok in enumerate(results):
+        rect(153+51*j, y-19, 45, 38, color if ok else "#dce5f0")
+        text(175+51*j, y+6, j+1, 16, "white" if ok else muted, "middle")
+    text(630, y+6, f"{sum(results):.0f} / {len(results)}", 18, ink, "end")
+save("success")
+
+start("Learning curves", "Mean validation return at five checkpoints   /   Training steps")
+for v in range(-30, 31, 15):
+    y = 186 - v*3
+    line(63, y, 610, y, muted if v==0 else grid)
+    text(50, y+5, v, 15, muted, "end")
+for step in steps:
+    text(63+547*step/steps[-1], 304, f"{step:,}", 15, muted, "middle")
+for name, color in zip(names, colors):
+    pts = [(63+547*s/steps[-1], 186-3*mean(data(name,"reward","validation",s))) for s in steps]
+    for p, q in zip(pts, pts[1:]):
+        line(*p, *q, color, 3)
+    for p in pts:
+        dot(*p, color, 4, "white")
+legend()
+save("learning")
+
+start("Validation success", "Landings out of eight starts   /   Darker cells mean more landings")
+for j, step in enumerate(steps):
+    text(198+j*95, 337, f"{step:,}", 15, muted, "middle")
+for name, _, y in labelled_rows():
+    for j, step in enumerate(steps):
+        n = int(sum(data(name, "success", "validation", step)))
+        rect(153+j*95, y-21, 90, 44, f"rgb({230-26*n},{239-18*n},{250-10*n})")
+        text(198+j*95, y+6, n, 18, "white" if n>=5 else ink, "middle")
+save("heatmap")
+
+start("Return under shifted starts", "Mean return   /   Filled = standard   /   Open = shifted")
+x = axis(-25, 5)
+for name, color, y in labelled_rows():
+    a,b = [x(mean(data(name,"reward",s))) for s in ("test","shift")]
+    line(a,y,b,y,color,3)
+    dot(a,y,color,7)
+    dot(b,y,color,7,"white")
+save("shift")
+
+for slug, title, key, lo, hi in [
+    ("return","Standard episode returns","reward",-30,30),
+    ("speed","Final vertical speed","speed",0,2),
+    ("latency","Decision latency in ms","ms",0,ceil(max(float(r["ms"]) for r in rows if r["split"]=="test")))]:
+    start(title, "Eight standard starts   /   Range, middle 50% and median")
+    x = axis(lo, hi)
+    for name, color, y in labelled_rows():
+        values = data(name,key)
+        a,m,b = quantiles(values, method="inclusive")
+        line(x(min(values)),y,x(max(values)),y,color,3)
+        for v in (min(values),max(values)):
+            line(x(v),y-8,x(v),y+8,color,2)
+        rect(x(a),y-14,x(b)-x(a),28,color)
+        line(x(m),y-15,x(m),y+15,ink,3)
+    save(slug)
+
+for slug, title, key, limit in [
+        ("offset","Final horizontal error","error",2.2),
+        ("duration","Episode length in steps","length",160)]:
+    start(title, "Each dot is one standard test episode   /   Black tick = median")
+    x = axis(0, limit)
+    for name, color, y in labelled_rows():
+        values = data(name,key)
+        for j,v in enumerate(values):
+            dot(x(v),y+(j-3.5)*5,color,4,"white")
+        line(x(median(values)),y-21,x(median(values)),y+21,ink,3)
+    save(slug)
+
+start("Fuel use and return", "Standard episodes   /   Horizontal = fuel used   /   Vertical = return")
+for v in range(-30,31,15):
+    line(64,185-v*3,610,185-v*3)
+    text(50,190-v*3,v,15,muted,"end")
+for i in range(5):
+    text(64+136.5*i,302,f"{25*i}%",15,muted,"middle")
+for name,color in zip(names,colors):
+    for fuel,reward in zip(data(name,"fuel"),data(name,"reward")):
+        dot(64+546*fuel,185-3*reward,color,5,"white")
+legend()
+save("fuel")
+
+for slug,title,key in [("size","Trainable parameters","params"),("training","Training time in seconds","seconds")]:
+    start(title,"One CPU run per model   /   49,152 steps")
+    vals = [mean(data(n,key)) for n in names]
+    for (name,color,y),v in zip(labelled_rows(),vals):
+        w = 355*v/max(vals)
+        if key=="params":
+            rect(151,y-13,w,26,color)
+        else:
+            line(151,y,151+w,y,color,4)
+            dot(151+w,y,color,8)
+        text(628,y+6,f"{v:,.0f}" if key=="params" else f"{v:.1f}",18,ink,"end")
+    save(slug)
