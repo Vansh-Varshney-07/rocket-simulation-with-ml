@@ -76,14 +76,21 @@ def axis(lo, hi):
     return pos
 
 
-start("Landing outcomes", "One tile per standard test start   /   Filled tiles mark landings")
-for name, color, y in labelled_rows():
-    results = data(name, "success")
-    for j, ok in enumerate(results):
-        rect(153+51*j, y-19, 45, 38, color if ok else "#dce5f0")
-        text(175+51*j, y+6, j+1, 16, "white" if ok else muted, "middle")
-    text(630, y+6, f"{sum(results):.0f} / {len(results)}", 18, ink, "end")
-save("success")
+start("Episode return distribution", "Share of standard episodes at or below each return")
+for pct in (0, 25, 50, 75, 100):
+    y = 273 - pct*1.8
+    line(79,y,615,y)
+    text(68,y+5,f"{pct}%",15,muted,"end")
+for v in range(-30,31,15):
+    text(347+v*8.9,302,v,15,muted,"middle")
+for name,color in zip(names,colors):
+    values = sorted(data(name, "reward"))
+    path = "M79 273"
+    for j,v in enumerate(values,1):
+        path += f" H{347+v*8.9} V{273-180*j/len(values)}"
+    svg.append(f'<path d="{path} H615" fill="none" stroke="{color}" stroke-width="3"/>')
+legend()
+save("cumulative")
 
 start("Learning curves", "Mean validation return at five checkpoints   /   Training steps")
 for v in range(-30, 31, 15):

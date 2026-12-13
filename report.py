@@ -90,6 +90,8 @@ table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:l
         texttemplate="%{z:.1f}%",z=[[stats[n,s,steps[-1],"success"][0] for s in ("test","shift")] for n in names]))
     add(fig,"Success by scenario")
     for k,title in metrics.items():
+        if k == "success":
+            continue
         if demo and k in ("seconds","params","vram"):
             continue
         vals = [stats[n,"test",steps[-1],k] for n in names]

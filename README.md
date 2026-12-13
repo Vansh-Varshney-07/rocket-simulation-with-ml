@@ -20,7 +20,7 @@ The curves and heatmap use validation episodes. The remaining outcome charts use
 | Learning and performance | Episode comparisons |
 | --- | --- |
 | ![Learning curves](graphs/learning.svg) | ![Validation success heatmap](graphs/heatmap.svg) |
-| ![Landing success](graphs/success.svg) | ![Standard return](graphs/return.svg) |
+| ![Cumulative distribution of test returns](graphs/cumulative.svg) | ![Standard return](graphs/return.svg) |
 | ![Shifted return](graphs/shift.svg) | ![Horizontal error](graphs/offset.svg) |
 | ![Vertical speed](graphs/speed.svg) | ![Fuel use versus return scatterplot](graphs/fuel.svg) |
 | ![Episode length](graphs/duration.svg) | ![Decision latency](graphs/latency.svg) |
