@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing Lab · Policy explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf0f4;color:#1b2b40;font:15px system-ui}
+main{max-width:1450px;margin:auto;padding:0 3vw 22px}header,nav,.row,.bar{display:flex;align-items:center;gap:12px}
+header{padding:18px 0;border-bottom:1px solid #ccd4df}header b{font-size:20px;letter-spacing:-.8px}header b:before{content:'◢';color:#3364df;margin-right:9px}
+small,output{font:13px Consolas,monospace;color:#53637a}header small,nav small,.row small{margin-left:auto}
+nav{padding:20px 0}h1{font-size:clamp(23px,2.3vw,33px);letter-spacing:-1px;margin:0}
+.grid{display:grid;grid-template-columns:38% 1fr;gap:16px}
+article,.bar{min-width:0;background:white;border:1px solid #d4dce6;border-radius:14px;overflow:hidden}
+.row{padding:14px 16px;min-height:70px}select,button{font:inherit;font-weight:550;min-width:0;color:inherit;border:1px solid #ccd5e1;background:white;border-radius:8px;padding:10px;cursor:pointer;transition:.16s}
+button:hover,select:hover{border-color:#3364df;transform:translateY(-1px)}button:active{transform:translateY(1px)}
+#model{flex:1;color:#234fc0}svg{display:block;width:100%;height:clamp(360px,51vh,590px)}
+#scene{background:#e9eef4}#diagram{background:#101d31;color:white}#diagram small{color:#b2c5dc}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 12px;text-align:center}
+strong{display:block;font:20px Consolas,monospace;margin-top:5px}
+.bar{padding:14px 16px;margin-top:16px}#play{background:#2857cf;color:white;width:102px;border:none}
+input{flex:1;accent-color:#2857cf;min-width:50px}output{min-width:90px}
+#legend{padding:0 16px;display:flex;gap:18px;align-items:center;min-height:76px;flex-wrap:wrap}
+#legend b{color:#70e5cc}#legend small:last-child{margin-left:auto}
+footer{padding-top:14px;color:#53637a;font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}svg{height:auto;max-height:460px}.bar{position:sticky;bottom:0;flex-wrap:wrap}input{order:5;flex-basis:100%}nav,.row{flex-wrap:wrap}nav small{margin:0}#legend{gap:8px;padding:10px}header small{font-size:11px}#network{min-width:575px}.scroll{overflow-x:auto}strong{font-size:16px}}
+</style>
+<main>
+<header><b>Landing Lab</b><small>PPO / CHECKPOINT REPLAY</small><a style="color:#2857cf" href="results/flight-comparison/index.html">Training graphs ↗</a></header>
+<nav><h1>Policy explorer</h1><small id="run"></small></nav>
+<div class="grid">
+<article>
+<div class="row"><select id="model" aria-label="Model"></select><select id="scenario" aria-label="Starting scenario"></select></div>
+<svg id="scene" viewBox="0 0 420 460" aria-label="Rocket simulation" role="img"></svg>
+<div class="metrics" id="metrics"></div>
+</article>
+<article id="diagram">
+<div class="row"><b>Network activity</b><small id="shape"></small></div>
+<div class="scroll"><svg id="network" viewBox="0 0 720 440" role="img" aria-label="Network activations and action probabilities"></svg></div>
+<div id="legend"></div>
+</article></div>
+<div class="bar"><button id="play">▶ Play</button><button id="reset">Reset</button><button id="next" aria-label="Next step">+1</button>
+<input type="range" min="0" value="0" id="time" aria-label="Replay step"><output id="count"></output>
+<select id="speed" aria-label="Speed"><option value=".1">0.1×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select></div>
+<footer>Numbers show the current observation, first seven units per hidden layer and all six action probabilities. Lines indicate layer flow, not individual weights. At episode end the last decision stays visible.</footer>
+</main>
+<script src="flights.js"></script>
+<script src="viewer.js"></script></html>

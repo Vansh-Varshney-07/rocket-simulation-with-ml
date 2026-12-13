@@ -1,0 +1,33 @@
+{
+  "demo": false,
+  "partial": false,
+  "seeds": [
+    11
+  ],
+  "device": "cpu",
+  "lr": 0.0003,
+  "history": 16,
+  "width": 64,
+  "rollout": 1024,
+  "updates": 48,
+  "interval": 12,
+  "epochs": 4,
+  "episodes": 8,
+  "torch": "2.15.0+cpu",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.11",
+  "models": [
+    "MLP",
+    "LSTM",
+    "GRU",
+    "Transformer"
+  ],
+  "backend": "mixed",
+  "frameworks": {
+    "MLP": "pytorch",
+    "LSTM": "pytorch",
+    "GRU": "tensorflow",
+    "Transformer": "tensorflow"
+  },
+  "out": "results\\flight-comparison"
+}

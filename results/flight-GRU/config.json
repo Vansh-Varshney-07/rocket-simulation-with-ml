@@ -1,0 +1,24 @@
+{
+  "backend": "tensorflow",
+  "demo": false,
+  "partial": false,
+  "models": [
+    "GRU"
+  ],
+  "seeds": [
+    11
+  ],
+  "device": "cpu",
+  "out": "results/flight-GRU",
+  "lr": 0.0003,
+  "history": 16,
+  "width": 64,
+  "rollout": 1024,
+  "updates": 48,
+  "interval": 12,
+  "epochs": 4,
+  "episodes": 8,
+  "torch": "2.15.0+cpu",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.11"
+}
